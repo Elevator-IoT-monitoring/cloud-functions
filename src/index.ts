@@ -109,7 +109,9 @@ app.get("/trips", async (_req, res) => {
 
 export const api = onRequest({ region: REGION, cors: true }, app);
 export const onAnomalyCreated = onValueCreated(
-  { ref: "/sensorData/{key}/anomalies/{anomalyId}" },
+  { ref: "/sensorData/{key}/anomalies/{anomalyId}", 
+    region: "europe-west1"
+  },
   async (event) => {
     const anomaly = event.data.val();
     if (!anomaly) return;
