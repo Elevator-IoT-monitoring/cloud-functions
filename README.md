@@ -11,7 +11,6 @@ Gateway Node (ESP32) ──WiFi──> Firebase Realtime DB (/sensorData/{key}/a
                                     │ Updates baselines in /mlLearn/{key}/{type}
                                     │ Writes /sensorData/{key}/anomalies/{id}/cloud
 ```
-                              │
 Web Interface (React) ──RTDB Listener──> Enriched anomalies + real-time updates
 
 Deployed in europe-north1 (**API**) and europe-west1 (trigger). No Firestore/Auth/Hosting used here.
