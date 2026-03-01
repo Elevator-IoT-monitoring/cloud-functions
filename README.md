@@ -2,14 +2,15 @@ Cloud Functions for Elevator Monitoring This repository contains the Firebase Cl
 
 Overview The cloud layer integrates with the gateway node (**ESP32**) which writes sensor data and edge-detected anomalies to Firebase Realtime Database paths like /sensorData/{key}/anomalies/{anomalyId}. The onAnomalyCreated function triggers on new anomaly entries, computing a severity level (*info*, *warning*, *critical*) and risk score (0-**100**) based on the deviation value from the edge ML model. It uses adaptive learning with exponential moving average (alpha=0.4) to update per-anomaly-type baselines (gyroscope, acceleration, temperature), starting from offline-calibrated thresholds and bounded between 1-**250**. The enriched cloud child includes instant severity, learned thresholds, and logging for traceability. An Express-based **HTTP** **API** exposes **GET** endpoints for anomalies, history, ML params, sensors, status, and trips, plus a **PUT** /ml to update model parameters remotely.
 
-Architecture
-
+## Architecture
+```
 Gateway Node (ESP32) ──WiFi──> Firebase Realtime DB (/sensorData/{key}/anomalies/{id})
                               │
                               └──> onAnomalyCreated (Cloud Function)
                                     │ Computes severity/risk from deviation
                                     │ Updates baselines in /mlLearn/{key}/{type}
                                     │ Writes /sensorData/{key}/anomalies/{id}/cloud
+```
                               │
 Web Interface (React) ──RTDB Listener──> Enriched anomalies + real-time updates
 
@@ -46,7 +47,9 @@ After onAnomalyCreated (adds /cloud child):
 ```
 Baselines persist in /mlLearn/{key}/{type} and /ml (global params: mean, variance, threshold, modelVersion).
 
-**HTTP** **API** Base **URL**: [https://{region}-{project}.cloudfunctions.net/api](https://{region}-{project}.cloudfunctions.net/api)
+# **HTTP** **API** 
+
+## Base **URL**: [https://{region}-{project}.cloudfunctions.net/api](https://{region}-{project}.cloudfunctions.net/api)
 
 ### Severity Computation
 
@@ -71,11 +74,14 @@ Clone repo, cd functions
 Copy .firebaserc and firebase.json from your project (set projectId)
 
 Run emulator: 
+```
   npm run emu 
+```
 or 
+```
   npm run serve
-
-Test **API**: 
+```
+## Test **API**: 
   
   curl "[http://**127**.0.0.1:**5001**/{project}/europe-north1/api/ml"](http://**127**.0.0.1:**5001**/{project}/europe-north1/api/ml")
 
@@ -90,13 +96,14 @@ Deployment Auth: firebase login
 Select project: firebase use {projectId}
 
 Deploy: 
-  
+```
   npm run deploy
+```
 
 Verify: Check Functions dashboard or firebase functions:log
 
 ### Repo Structure
-
+```
 ├── src/
 │   └── index.ts          # Main entry: API + onAnomalyCreated
 ├── lib/                  # Built JS (gitignored)
@@ -104,3 +111,4 @@ Verify: Check Functions dashboard or firebase functions:log
 ├── tsconfig.json         # TypeScript config
 ├── firebase.json         # Deploy config
 └── .firebaserc           # Project config
+```
